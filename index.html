@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>courtFinder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e6f0fa 0%, #ffffff 100%);
+      color: #003366;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #4a90e2;
+      padding: 22px 0;
+      color: white;
+      text-align: center;
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: 1.5px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      user-select: none;
+      position: relative;
+    }
+
+    header::before {
+      content: "🏓";
+      font-size: 1.8rem;
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: bounce 2.5s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(-50%) translateY(0); }
+      50% { transform: translateY(-50%) translateY(-8px); }
+    }
+
+    #search-container {
+      padding: 18px 22px;
+      background: white;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(74, 144, 226, 0.25);
+      max-width: 900px;
+      margin: 28px auto 12px auto;
+      border-radius: 12px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    #search-container:hover {
+      box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    }
+
+    #location-input {
+      flex-grow: 1;
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      border: 2.5px solid #4a90e2;
+      border-radius: 10px;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+      box-shadow: inset 0 2px 6px rgba(74, 144, 226, 0.1);
+    }
+
+    #location-input:focus {
+      outline: none;
+      border-color: #002a66;
+      background: #f5faff;
+      box-shadow: 0 0 10px #4a90e2aa;
+    }
+
+    #search-btn {
+      background: #4a90e2;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(74, 144, 226, 0.65);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #search-btn:hover {
+      background: #003366;
+      box-shadow: 0 8px 20px rgba(0, 50, 102, 0.9);
+    }
+
+    #loading {
+      text-align: center;
+      font-style: italic;
+      margin: 16px auto;
+      color: #0055aa;
+      font-weight: 600;
+      max-width: 900px;
+      font-size: 1.1rem;
+    }
+
+    #map {
+      height: 60vh;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.14);
+      background: white;
+      transition: box-shadow 0.3s ease;
+    }
+
+    #map:hover {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    #results {
+      max-height: 28vh;
+      overflow-y: auto;
+      padding: 14px 20px;
+      max-width: 900px;
+      margin: 24px auto 48px auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+      font-size: 1.05rem;
+
+      /* fade in animation */
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 0.5s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .court {
+      padding: 14px 12px;
+      border-bottom: 1px solid #d0e1ff;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 6px;
+    }
+
+    .court:last-child {
+      border-bottom: none;
+    }
+
+    .court:hover {
+      background-color: #dbe8ff;
+      transform: translateX(5px);
+    }
+
+    .court strong {
+      font-weight: 700;
+      color: #003366;
+      font-size: 1.1rem;
+    }
+
+    .court small {
+      color: #4a6fa5;
+      font-style: italic;
+    }
+
+    footer {
+      margin-top: auto;
+      background: #4a90e2;
+      color: white;
+      text-align: center;
+      padding: 18px 0;
+      font-size: 1rem;
+      user-select: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    @media (max-width: 600px) {
+      #search-container {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 20px;
+        border-radius: 14px;
+      }
+      #search-btn {
+        width: 100%;
+        padding: 14px 0;
+      }
+      #location-input {
+        width: 100%;
+      }
+      #map, #results {
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>CourtFinder</header>
+
+<div id="search-container">
+  <input id="location-input" type="text" placeholder="Enter city or zip code" />
+  <button id="search-btn">Search Courts</button>
+</div>
+
+<div id="loading" style="display:none;">Loading...</div>
+<div id="map"></div>
+<div id="results"></div>
+
+<footer>Made by Tan Tran</footer>
+
+<script>
+  let map;
+  let service;
+  let infowindow;
+  let markers = [];
+
+  function initMap() {
+    const defaultLocation = new google.maps.LatLng(39.8283, -98.5795);
+    map = new google.maps.Map(document.getElementById("map"), {
+      center: defaultLocation,
+      zoom: 4,
+    });
+
+    infowindow = new google.maps.InfoWindow();
+
+    const input = document.getElementById("location-input");
+    const autocomplete = new google.maps.places.Autocomplete(input, {
+      types: ["(cities)"],
+      fields: ["geometry"],
+    });
+
+    autocomplete.addListener("place_changed", () => {
+      const place = autocomplete.getPlace();
+      if (!place.geometry) {
+        alert("No details available for input: '" + place.name + "'");
+        return;
+      }
+      map.setCenter(place.geometry.location);
+      map.setZoom(13);
+      searchPickleballCourts(place.geometry.location);
+    });
+
+    document.getElementById("search-btn").addEventListener("click", () => {
+      const location = input.value.trim();
+      if (!location) return alert("Please enter a city or zip code.");
+
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ address: location }, (results, status) => {
+        if (status === "OK") {
+          const loc = results[0].geometry.location;
+          map.setCenter(loc);
+          map.setZoom(13);
+          searchPickleballCourts(loc);
+        } else {
+          alert("Geocode failed: " + status);
+        }
+      });
+    });
+
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("search-btn").click();
+      }
+    });
+  }
+
+  function clearMarkers() {
+    markers.forEach(marker => marker.setMap(null));
+    markers = [];
+  }
+
+  function searchPickleballCourts(location) {
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("results").style.opacity = 0;
+
+    clearMarkers();
+
+    const request = {
+      location: location,
+      radius: 5000,
+      keyword: "pickleball court",
+    };
+
+    service = new google.maps.places.PlacesService(map);
+    service.nearbySearch(request, (results, status) => {
+      document.getElementById("loading").style.display = "none";
+
+      if (status === google.maps.places.PlacesServiceStatus.OK && results.length) {
+        displayResults(results);
+        placeMarkers(results);
+      } else if (results.length === 0) {
+        alert("No pickleball courts found nearby.");
+        document.getElementById("results").innerHTML = "";
+      } else {
+        alert("Places search failed: " + status);
+      }
+    });
+  }
+
+  function placeMarkers(places) {
+    places.forEach((place, index) => {
+      const marker = new google.maps.Marker({
+        position: place.geometry.location,
+        map: map,
+        animation: google.maps.Animation.DROP,
+        title: place.name,
+      });
+
+      marker.addListener("click", () => {
+        infowindow.setContent(`<strong>${place.name}</strong><br>${place.vicinity || ""}`);
+        infowindow.open(map, marker);
+      });
+
+      markers.push(marker);
+    });
+  }
+
+  function displayResults(results) {
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+
+    results.forEach((place, i) => {
+      const placeDiv = document.createElement("div");
+      placeDiv.className = "court";
+      placeDiv.innerHTML = `<strong>${place.name}</strong><small>${place.vicinity || place.formatted_address || ""}</small>`;
+      placeDiv.addEventListener("click", () => {
+        map.panTo(place.geometry.location);
+        map.setZoom(15);
+        google.maps.event.trigger(markers[i], "click");
+      });
+      resultsDiv.appendChild(placeDiv);
+    });
+
+    // Trigger fade-in animation by forcing reflow and then adding animation class
+    resultsDiv.style.animation = 'none';
+    resultsDiv.offsetHeight; // Trigger reflow
+    resultsDiv.style.animation = null;
+  }
+</script>
+
+<script
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBNhd6QO5qYespeMNYOlcHR5WslkLz9Nk0&libraries=places&callback=initMap"
+  async
+  defer
+></script>
+</body>
+</html>
